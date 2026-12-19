@@ -36,7 +36,10 @@ def summarize_response(body: dict) -> str:
     if not isinstance(data, dict):
         return json.dumps(body, ensure_ascii=False)
     if "answer" in data:
-        return data["answer"]
+        text = data["answer"]
+        if isinstance(data.get("ticket"), dict) and data["ticket"].get("message"):
+            text += f" | [TIKET] {data['ticket']['message']}"
+        return text
     if data.get("found") is True:
         t = data.get("ticket", {})
         return (f"[TOOL] {data.get('ticket_id')} | status={t.get('status')} | "
